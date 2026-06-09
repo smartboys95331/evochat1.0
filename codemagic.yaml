@@ -8,14 +8,16 @@ workflows:
     scripts:
       - name: Get Flutter packages
         script: |
-          cd $CM_BUILD_DIR
+          find $CM_BUILD_DIR -name "pubspec.yaml" | head -5
+          cd $(find $CM_BUILD_DIR -name "pubspec.yaml" -not -path "*/.*" | head -1 | xargs dirname)
+          echo "Building from: $(pwd)"
           flutter pub get
       - name: Build APK
         script: |
-          cd $CM_BUILD_DIR
+          cd $(find $CM_BUILD_DIR -name "pubspec.yaml" -not -path "*/.*" | head -1 | xargs dirname)
           flutter build apk --release
     artifacts:
-      - build/app/outputs/flutter-apk/app-release.apk
+      - "**/build/app/outputs/flutter-apk/app-release.apk"
     publishing:
       email:
         recipients:
